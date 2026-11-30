@@ -300,11 +300,6 @@ let compassBoostTicks = 0
 let sailorMode = false
 let traderSpoken = false
 let cargoSpawned = false
-let homePort: Sprite
-let cargo: Sprite
-let colony: Sprite
-let colonyNPC: Sprite
-let dockMarker: Sprite
 let sailor: Sprite
 
 game.splash("The Atlantic Trade Route", "Bring Caribbean cargo to London")
@@ -323,37 +318,40 @@ let myEnemy = sprites.create(images.atlantic_trade_route_assets.pirateShip, Spri
 myEnemy.z = 20
 tiles.placeOnTile(myEnemy, tiles.getTileLocation(PIRATE_COL, PIRATE_ROW))
 
-homePort = sprites.create(images.atlantic_trade_route_assets.unionJackPort, SpriteKind.HomePort)
-homePort.z = 16
-tiles.placeOnTile(homePort, tiles.getTileLocation(HOME_PORT_COL, HOME_PORT_ROW))
+function placeWorldSprites(): void {
+    const homePort = sprites.create(images.atlantic_trade_route_assets.unionJackPort, SpriteKind.HomePort)
+    homePort.z = 16
+    tiles.placeOnTile(homePort, tiles.getTileLocation(HOME_PORT_COL, HOME_PORT_ROW))
 
-dockMarker = sprites.create(images.atlantic_trade_route_assets.dock, SpriteKind.DockMarker)
-dockMarker.z = 15
-tiles.placeOnTile(dockMarker, tiles.getTileLocation(DOCK_COL, DOCK_ROW))
+    const dockMarker = sprites.create(images.atlantic_trade_route_assets.dock, SpriteKind.DockMarker)
+    dockMarker.z = 15
+    tiles.placeOnTile(dockMarker, tiles.getTileLocation(DOCK_COL, DOCK_ROW))
 
-let fortOne = sprites.create(images.atlantic_trade_route_assets.fort, SpriteKind.FortMarker)
-fortOne.z = 14
-tiles.placeOnTile(fortOne, tiles.getTileLocation(FORT_ONE_COL, FORT_ONE_ROW))
-let fortTwo = sprites.create(images.atlantic_trade_route_assets.fortVariant2, SpriteKind.FortMarker)
-fortTwo.z = 14
-tiles.placeOnTile(fortTwo, tiles.getTileLocation(FORT_TWO_COL, FORT_TWO_ROW))
+    const fortOne = sprites.create(images.atlantic_trade_route_assets.fort, SpriteKind.FortMarker)
+    fortOne.z = 14
+    tiles.placeOnTile(fortOne, tiles.getTileLocation(FORT_ONE_COL, FORT_ONE_ROW))
+    const fortTwo = sprites.create(images.atlantic_trade_route_assets.fortVariant2, SpriteKind.FortMarker)
+    fortTwo.z = 14
+    tiles.placeOnTile(fortTwo, tiles.getTileLocation(FORT_TWO_COL, FORT_TWO_ROW))
 
-colony = sprites.create(images.atlantic_trade_route_assets.colony, SpriteKind.ColonyMarker)
-colony.z = 15
-tiles.placeOnTile(colony, tiles.getTileLocation(COLONY_COL, COLONY_ROW))
-colonyNPC = sprites.create(images.atlantic_trade_route_assets.trader, SpriteKind.ColonyNPC)
-colonyNPC.z = 18
-tiles.placeOnTile(colonyNPC, tiles.getTileLocation(COLONY_NPC_COL, COLONY_NPC_ROW))
+    const colony = sprites.create(images.atlantic_trade_route_assets.colony, SpriteKind.ColonyMarker)
+    colony.z = 15
+    tiles.placeOnTile(colony, tiles.getTileLocation(COLONY_COL, COLONY_ROW))
+    const colonyNPC = sprites.create(images.atlantic_trade_route_assets.trader, SpriteKind.ColonyNPC)
+    colonyNPC.z = 18
+    tiles.placeOnTile(colonyNPC, tiles.getTileLocation(COLONY_NPC_COL, COLONY_NPC_ROW))
 
-// Add a few buildings and props around the colony.
-placeColonyDecoration(0, 49, 67)
-placeColonyDecoration(1, 51, 66)
-placeColonyDecoration(2, 55, 69)
-placeColonyDecoration(3, 51, 70)
+    // Add a few buildings and props around the colony.
+    placeColonyDecoration(0, 49, 67)
+    placeColonyDecoration(1, 51, 66)
+    placeColonyDecoration(2, 55, 69)
+    placeColonyDecoration(3, 51, 70)
+}
+placeWorldSprites()
 
 function spawnCargoAtColony(): void {
     if (!cargoSpawned) {
-        cargo = sprites.create(images.atlantic_trade_route_assets.cargo, SpriteKind.Cargo)
+        const cargo = sprites.create(images.atlantic_trade_route_assets.cargo, SpriteKind.Cargo)
         cargo.z = 18
         tiles.placeOnTile(cargo, tiles.getTileLocation(CARGO_COL, CARGO_ROW))
         cargoSpawned = true
