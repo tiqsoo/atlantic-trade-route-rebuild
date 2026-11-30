@@ -294,11 +294,6 @@ const COMPASS_BOOST_SPEED = 145
 const COMPASS_BOOST_DURATION_MS = 2000
 let hasCargo = false
 let pirateHitLock = false
-let pirateAlerted = false
-let pirateHuntPending = false
-let pirateGraceTicks = 0
-let shipBoardingX = 0
-let shipBoardingY = 0
 let compassReady = true
 let compassBoostTicks = 0
 let sailorMode = false
@@ -397,7 +392,7 @@ function setSailorTerrainMode(onFoot: boolean): void {
     }
 }
 
-// Update the compass boost and pirate chase.
+// Update the compass boost and move the pirate toward the ship.
 game.onUpdateInterval(100, function () {
     if (hasCargo && !sailorMode && distanceToTile(mySprite, HOME_PORT_COL, HOME_PORT_ROW) <= 40) {
         completeLondonDelivery()
@@ -414,32 +409,14 @@ game.onUpdateInterval(100, function () {
 
     if (sailorMode) {
         myEnemy.setVelocity(0, 0)
-        return
-    }
-
-    if (pirateHuntPending) {
-        pirateGraceTicks += 1
-        const sailedX = mySprite.x - shipBoardingX
-        const sailedY = mySprite.y - shipBoardingY
-        if (pirateGraceTicks >= 40 && sailedX * sailedX + sailedY * sailedY >= 48 * 48) {
-            pirateHuntPending = false
-            pirateAlerted = true
-        } else {
-            myEnemy.setVelocity(0, 0)
-            return
-        }
-    }
-
-    if (pirateAlerted) {
-        let horizontalSpeed = 0
-        let verticalSpeed = 0
-        if (mySprite.x > myEnemy.x) horizontalSpeed = 45
-        if (mySprite.x < myEnemy.x) horizontalSpeed = -45
-        if (mySprite.y > myEnemy.y) verticalSpeed = 45
-        if (mySprite.y < myEnemy.y) verticalSpeed = -45
-        myEnemy.setVelocity(horizontalSpeed, verticalSpeed)
     } else {
-        myEnemy.setVelocity(0, 0)
+        let pirateX = 0
+        let pirateY = 0
+        if (mySprite.x > myEnemy.x) pirateX = 40
+        if (mySprite.x < myEnemy.x) pirateX = -40
+        if (mySprite.y > myEnemy.y) pirateY = 40
+        if (mySprite.y < myEnemy.y) pirateY = -40
+        myEnemy.setVelocity(pirateX, pirateY)
     }
 })
 
@@ -482,9 +459,6 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (player, pirate)
         player.setFlag(SpriteFlag.GhostThroughSprites, true)
         tiles.placeOnTile(player, tiles.getTileLocation(PLAYER_START_COL, PLAYER_START_ROW))
         myEnemy.setPosition(PIRATE_COL * 16 + 8, PIRATE_ROW * 16 + 8)
-        pirateAlerted = false
-        pirateHuntPending = false
-        pirateGraceTicks = 0
         if (hasCargo) {
             hasCargo = false
             info.changeScoreBy(-10)
@@ -509,7 +483,6 @@ function disembarkAtColonyDock() {
     // Move the pirate offshore while the player explores.
     myEnemy.setVelocity(0, 0)
     myEnemy.setPosition((DOCK_COL + 7) * 16 + 8, (DOCK_ROW - 4) * 16 + 8)
-    pirateAlerted = false
     sailor = sprites.create(images.atlantic_trade_route_assets.sailor, SpriteKind.Sailor)
     sailor.z = 21
     sailor.setFlag(SpriteFlag.StayInScreen, false)
@@ -538,11 +511,6 @@ function boardShipFromDock() {
     mySprite.setFlag(SpriteFlag.Invisible, false)
     controller.moveSprite(mySprite, NORMAL_SHIP_SPEED, NORMAL_SHIP_SPEED)
     // Start the pirate timer after leaving the dock.
-    shipBoardingX = mySprite.x
-    shipBoardingY = mySprite.y
-    pirateGraceTicks = 0
-    pirateAlerted = false
-    pirateHuntPending = true
     myEnemy.setVelocity(0, 0)
     scene.cameraFollowSprite(mySprite)
     const boardingNotice = hasCargo ? "Return to London with the cargo." : "The trader is waiting inland."
@@ -572,7 +540,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
     game.splash("Explore the colony", "Find the trader or return to the dock.")
 })
 
-game.showLongText("Captain, sail from London to the British Caribbean colony. Use the arrow keys to steer. At the wooden pier, press A to go ashore. Walk inland, speak to the colonial trader with A, and collect the cargo crate for +10 points. Return to the pier and press A to board your ship. Sail back to London for +50 points and victory. Avoid the pirate ship: each collision costs a life and drops carried cargo. Press B for a temporary compass speed boost. The pirate moves directly toward your ship and may get stuck against land.", DialogLayout.Bottom)
+game.showLongText("Captain, sail from London to the British Caribbean colony. Use the arrow keys to steer. At the wooden pier, press A to go ashore. Walk inland, speak to the colonial trader with A, and collect the cargo crate for +10 points. Return to the pier and press A to board your ship. Sail back to London for +50 points and victory. Avoid the pirate ship: each collision costs a life and drops carried cargo. Press B for a temporary compass speed boost. The pirate follows your ship. Use the coast to your advantage.", DialogLayout.Bottom)
 
 controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
     if (compassReady && !sailorMode) {
@@ -581,3 +549,4 @@ controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
         controller.moveSprite(mySprite, COMPASS_BOOST_SPEED, COMPASS_BOOST_SPEED)
     }
 })
+
