@@ -287,6 +287,8 @@ const COLONY_NPC_COL = 54
 const COLONY_NPC_ROW = 71
 const PIRATE_COL = 76
 const PIRATE_ROW = 64
+const BOARDING_COL = 60
+const BOARDING_ROW = 72
 const NORMAL_SHIP_SPEED = 90
 const COMPASS_BOOST_SPEED = 145
 const COMPASS_BOOST_DURATION_MS = 2000
@@ -485,6 +487,7 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (player, pirate)
         pirateGraceTicks = 0
         if (hasCargo) {
             hasCargo = false
+            info.changeScoreBy(-10)
             spawnCargoAtColony()
             game.splash("Cargo lost!", "It has been dropped at the colony.")
         }
@@ -531,10 +534,9 @@ function boardShipFromDock() {
     sailor.destroy()
     sailorMode = false
     // Put the ship back on open water beside the dock before switching back to ship controls.
-    tiles.placeOnTile(mySprite, tiles.getTileLocation(60, 72))
+    tiles.placeOnTile(mySprite, tiles.getTileLocation(BOARDING_COL, BOARDING_ROW))
     mySprite.setFlag(SpriteFlag.Invisible, false)
     controller.moveSprite(mySprite, NORMAL_SHIP_SPEED, NORMAL_SHIP_SPEED)
-    myEnemy.setFlag(SpriteFlag.Invisible, false)
     // Start the pirate timer after leaving the dock.
     shipBoardingX = mySprite.x
     shipBoardingY = mySprite.y
@@ -570,7 +572,7 @@ controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
     game.splash("Explore the colony", "Find the trader or return to the dock.")
 })
 
-game.showLongText("Captain, sail from London to the British Caribbean colony. Use the arrow keys to steer. At the wooden pier, press A to go ashore. Walk inland, speak to the colonial trader with A, and collect the cargo crate for +10 points. Return to the pier and press A to board your ship. Sail back to London for +50 points and victory. Avoid the pirate ship: each collision costs a life and drops carried cargo. Press B for a temporary compass speed boost. The pirate avoids coastlines.", DialogLayout.Bottom)
+game.showLongText("Captain, sail from London to the British Caribbean colony. Use the arrow keys to steer. At the wooden pier, press A to go ashore. Walk inland, speak to the colonial trader with A, and collect the cargo crate for +10 points. Return to the pier and press A to board your ship. Sail back to London for +50 points and victory. Avoid the pirate ship: each collision costs a life and drops carried cargo. Press B for a temporary compass speed boost. The pirate moves directly toward your ship and may get stuck against land.", DialogLayout.Bottom)
 
 controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
     if (compassReady && !sailorMode) {
