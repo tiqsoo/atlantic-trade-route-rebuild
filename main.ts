@@ -294,6 +294,7 @@ const COMPASS_BOOST_SPEED = 145
 const COMPASS_BOOST_DURATION_MS = 2000
 let hasCargo = false
 let pirateHitLock = false
+let pirateActive = false
 let compassReady = true
 let compassBoostTicks = 0
 let sailorMode = false
@@ -407,7 +408,7 @@ game.onUpdateInterval(100, function () {
         }
     }
 
-    if (sailorMode) {
+    if (sailorMode || !pirateActive) {
         myEnemy.setVelocity(0, 0)
     } else {
         let pirateX = 0
@@ -459,6 +460,7 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (player, pirate)
         player.setFlag(SpriteFlag.GhostThroughSprites, true)
         tiles.placeOnTile(player, tiles.getTileLocation(PLAYER_START_COL, PLAYER_START_ROW))
         myEnemy.setPosition(PIRATE_COL * 16 + 8, PIRATE_ROW * 16 + 8)
+        pirateActive = false
         if (hasCargo) {
             hasCargo = false
             info.changeScoreBy(-10)
@@ -510,8 +512,8 @@ function boardShipFromDock() {
     tiles.placeOnTile(mySprite, tiles.getTileLocation(BOARDING_COL, BOARDING_ROW))
     mySprite.setFlag(SpriteFlag.Invisible, false)
     controller.moveSprite(mySprite, NORMAL_SHIP_SPEED, NORMAL_SHIP_SPEED)
-    // Start the pirate timer after leaving the dock.
     myEnemy.setVelocity(0, 0)
+    pirateActive = true
     scene.cameraFollowSprite(mySprite)
     const boardingNotice = hasCargo ? "Return to London with the cargo." : "The trader is waiting inland."
     game.splash("Back aboard!", boardingNotice)
